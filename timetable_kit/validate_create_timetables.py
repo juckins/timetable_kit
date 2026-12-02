@@ -51,18 +51,19 @@ CSV files. Use the -g / --group flag to generate timetables using group spec
 (.list) files after validating all member CSVs in that group.
 
 Usage Examples:
-    # List detailed help and running instructions:
+    # Print detailed help and running instructions (also default when run with no args):
+    ./validate_create_timetables.py
     ./validate_create_timetables.py -h
 
     # List all available spec file checks:
     ./validate_create_timetables.py -l
 
     # Run all spec file checks for a date 2 weeks out (the default):
-    ./validate_create_timetables.py
+    ./validate_create_timetables.py -A
 
     # Run all spec file checks, but after the script runs, show only the MISMATCH
     # entries in the summary report.  This means you need to edit the appropriate spec file:
-    ./validate_create_timetables.py -m
+    ./validate_create_timetables.py -A -m
 
     # Run and check specific spec files (or groups of spec files) and in the final output 
     # print a list of the passing/valid .csv/.toml files:
@@ -149,8 +150,12 @@ Change Log:
                           instead of group spec files. Added new -g / --group option to create
                           timetables using group files after validating all member CSVs. Removed legacy -f flag.
 2026-11-08  AI/C.Juckins  Added green banner output when station data is less than 60 days old.  Make it red
-#                         if older.  This is done as a reminder to keep station services, etc fresh and 
+                          if older.  This is done as a reminder to keep station services, etc fresh and 
                           current.
+2026-11-25  AI/C.Juckins  Added red ANSI coloring for HTML validation warnings, mismatches,
+                          and generation/combination errors (when output is a TTY).
+2026-12-01  AI/C.Juckins  Print help by default when invoked with no arguments; added -A / --all flag
+                          to run all configured spec checks explicitly.
 """
 
 import argparse
@@ -192,6 +197,12 @@ WEEKDAYS = {
 RED_BOLD = "\033[1;31m"
 GREEN_BOLD = "\033[1;32m"
 RESET = "\033[0m"
+
+
+def color_red(text: str) -> str:
+    if sys.stdout.isatty():
+        return f"{RED_BOLD}{text}{RESET}"
+    return text
 
 # ---------------------------------------------------------------------------
 # Checks to run. Add a new dict here for each new CSV / command combination.
@@ -556,6 +567,7 @@ CHECKS = [
 
     {
         "name": "NEC Boston-Washington - Weekday Southbound",
+        # Use 50 wednesday
         "script": "./list_trains.py",
         "day": "weekday",
         "sort": ["PHL", "BOS", "NYP", "NYP", "WAS", "NYP", "PHL", "PHL", "RNK", "PHL", "NPN", "PHL", "RNK"],
@@ -596,6 +608,7 @@ CHECKS = [
     },
     {
         "name": "NEC Boston-Washington - Sunday Southbound",
+        # Use 51 Sunday
         "script": "./list_trains.py",
         "day": "sunday",
         "sort": ["PHL", "BOS", "NYP", "NYP", "WAS", "NYP", "PHL", "PHL", "RNK", "PHL", "NPN", "PHL", "RNK"],
@@ -921,13 +934,17 @@ def run_list_trains(script_cmd: str, reference_date: str, day: Optional[str], so
         )
     except FileNotFoundError:
         sys.exit(
-            f"ERROR: could not find executable in '{script_cmd}' within {LIST_TRAINS_DIR}. "
-            "Update LIST_TRAINS_DIR at the top of this script."
+            color_red(
+                f"ERROR: could not find executable in '{script_cmd}' within {LIST_TRAINS_DIR}. "
+                "Update LIST_TRAINS_DIR at the top of this script."
+            )
         )
     except subprocess.CalledProcessError as e:
         sys.exit(
-            f"ERROR: {script_cmd} exited with status {e.returncode}\n"
-            f"stdout:\n{e.stdout}\nstderr:\n{e.stderr}"
+            color_red(
+                f"ERROR: {script_cmd} exited with status {e.returncode}\n"
+                f"stdout:\n{e.stdout}\nstderr:\n{e.stderr}"
+            )
         )
 
     found_lines = [line for line in result.stdout.splitlines() if "found" in line]
@@ -949,7 +966,7 @@ def validate_timetable_html(html_path: Path) -> list[str]:
         with html_path.open("r", encoding="utf-8") as f:
             soup = BeautifulSoup(f, 'html.parser')
     except Exception as e:
-        print(f"Error parsing HTML file {html_path.name}: {e}")
+        print(color_red(f"Error parsing HTML file {html_path.name}: {e}"))
         return warnings
 
     # Find ALL tables in the document (multi-page timetables have multiple tables)
@@ -978,7 +995,7 @@ def validate_timetable_html(html_path: Path) -> list[str]:
                 warnings.append(msg)
 
     if warnings:
-        print(f"  [HTML VALIDATION] Found {len(warnings)} problematic days-of-week cell(s) in {html_path.name}.")
+        print(color_red(f"  [HTML VALIDATION] Found {len(warnings)} problematic days-of-week cell(s) in {html_path.name}."))
     else:
         print(f"  [HTML VALIDATION] {html_path.name} passed days-of-week cell validation (0 issues).")
 
@@ -1015,7 +1032,7 @@ def create_timetable(spec: str, output_dir: Path, author: str, auto_recover: boo
         return "CREATED", 0, None
 
     except FileNotFoundError:
-        print(f"ERROR: Could not find timetable generator script: {LIST_TRAINS_DIR / TIMETABLE_SCRIPT}\n")
+        print(color_red(f"ERROR: Could not find timetable generator script: {LIST_TRAINS_DIR / TIMETABLE_SCRIPT}\n"))
         return "FAILED", 127, None
 
     except subprocess.CalledProcessError as e:
@@ -1062,19 +1079,19 @@ def create_timetable(spec: str, output_dir: Path, author: str, auto_recover: boo
                     print("Status: SUCCESS (Recovered)\n")
                     return "RECOVERED", 0, good_date
                 else:
-                    print(f"[AUTO-RECOVERY FAILED] Could not extract date from search output:\n{search_result.stdout}")
+                    print(color_red(f"[AUTO-RECOVERY FAILED] Could not extract date from search output:\n{search_result.stdout}"))
 
             except subprocess.CalledProcessError as search_err:
-                print(f"[AUTO-RECOVERY FAILED] Search or retry command failed.")
+                print(color_red(f"[AUTO-RECOVERY FAILED] Search or retry command failed."))
                 if search_err.stderr:
-                    print(f"  stderr:\n{search_err.stderr}")
+                    print(color_red(f"  stderr:\n{search_err.stderr}"))
 
         # Regular failure output
-        print(f"ERROR: Timetable generation failed for {spec} (exit status {e.returncode})")
+        print(color_red(f"ERROR: Timetable generation failed for {spec} (exit status {e.returncode})"))
         if e.stdout:
             print(f"  stdout:\n{e.stdout}")
         if stderr_output:
-            print(f"  stderr:\n{stderr_output}")
+            print(color_red(f"  stderr:\n{stderr_output}"))
         print()
         return "FAILED", e.returncode, None
 
@@ -1091,7 +1108,7 @@ def extract_train_numbers(text: str, ignore_2000s: bool = False) -> list[str]:
 def get_csv_first_line_trains(csv_path: Path, ignore_2000s: bool = False) -> list[str]:
     """Extract train numbers from CSV first line while maintaining sequence order."""
     if not csv_path.exists():
-        sys.exit(f"ERROR: CSV file not found: {csv_path}")
+        sys.exit(color_red(f"ERROR: CSV file not found: {csv_path}"))
 
     with csv_path.open("r", newline="") as f:
         first_line = f.readline()
@@ -1147,13 +1164,13 @@ def run_check(idx: int, check: dict, today: date, weeks_out: int = 2) -> bool:
         print("MATCH: Train numbers are identical.")
         matched = True
     else:
-        print("MISMATCH DETECTED:")
+        print(color_red("MISMATCH DETECTED:"))
         if mismatch_note:
             print(f"  NOTE: {mismatch_note}")
         if added:
-            print(f"  Added (in {script_cmd} but not CSV):   {sorted(added, key=int)}")
+            print(color_red(f"  Added (in {script_cmd} but not CSV):   {sorted(added, key=int)}"))
         if removed:
-            print(f"  Removed (in CSV but not {script_cmd}): {sorted(removed, key=int)}")
+            print(color_red(f"  Removed (in CSV but not {script_cmd}): {sorted(removed, key=int)}"))
         matched = False
 
     print()
@@ -1207,6 +1224,11 @@ def main():
         description="Validate spec file train numbers against live script output and optionally create timetables."
     )
     parser.add_argument(
+        "-A", "--all",
+        action="store_true",
+        help="Run against all configured spec checks when -c/--check is not specified"
+    )
+    parser.add_argument(
         "-w", "--weeks-out",
         type=int,
         default=2,
@@ -1251,12 +1273,12 @@ def main():
     parser.add_argument(
         "--combine-pdfs",
         action="store_true",
-        help="Combine separate PDF files for .list spec files (requires -r and -a)"
+        help="Combine separate PDF files for .list spec files (requires -r and -a, but don't include -g)"
     )
     parser.add_argument(
        "--combine-htmls",
         action="store_true",
-        help="Combine separate HTML pages for .list spec files (requires -r and -a) - NOTE: this requires 'gs' on linux"
+        help="Combine separate HTML pages for .list spec files (requires -r and -a, but don't include -g) - NOTE: this requires 'gs' on linux"
     )
     parser.add_argument(
         "--output-dir",
@@ -1270,6 +1292,11 @@ def main():
         default=DEFAULT_AUTHOR,
         help="Author credit string passed to timetable script"
     )
+
+    if len(sys.argv) == 1:
+        parser.print_help()
+        sys.exit(0)
+
     args = parser.parse_args()
 
     # Initial GTFS status check at script startup
@@ -1287,10 +1314,14 @@ def main():
     if args.check:
         target_indices = sorted(parse_selected_checks(args.check))
         if not target_indices:
-            sys.exit("ERROR: No valid checks selected.")
+            sys.exit(color_red("ERROR: No valid checks selected."))
         checks_to_run = [(i, CHECKS[i]) for i in target_indices]
-    else:
+    elif args.all:
         checks_to_run = list(enumerate(CHECKS))
+    else:
+        print(color_red("ERROR: Specify -c/--check targets or pass -A/--all to run all checks.\n"))
+        parser.print_help()
+        sys.exit(1)
 
     today = date.today()
     print(f"Today: {today.isoformat()}")
@@ -1410,7 +1441,7 @@ def main():
     print("=== HTML Validation Problems (check 'days' frequency [Daily, Mo-Fr, etc]. ===")
     if html_warnings_collection:
         for spec, warning_msg in html_warnings_collection:
-            print(f"  [{spec}.html] {warning_msg}")
+            print(color_red(f"  [{spec}.html] {warning_msg}"))
     else:
         print("  No HTML validation issues found.")
 
@@ -1453,11 +1484,11 @@ def main():
                         )
                         print(f"  [SUCCESS] Combined into {output_pdf.name}")
                     except subprocess.CalledProcessError as gs_err:
-                        print(f"  [ERROR] Ghostscript failed for {base_name}.pdf (exit code {gs_err.returncode})")
+                        print(color_red(f"  [ERROR] Ghostscript failed for {base_name}.pdf (exit code {gs_err.returncode})"))
                         if gs_err.stderr:
-                            print(f"    stderr:\n{gs_err.stderr}")
+                            print(color_red(f"    stderr:\n{gs_err.stderr}"))
                     except FileNotFoundError:
-                        print("  [ERROR] Ghostscript ('gs') binary not found in system path.")
+                        print(color_red("  [ERROR] Ghostscript ('gs') binary not found in system path."))
         else:
             missing_flags = []
             if not args.run_create: missing_flags.append("-r")
@@ -1574,7 +1605,7 @@ def main():
                         print(f"  [SUCCESS] Combined into {output_html.name}")
 
                     except Exception as html_err:
-                        print(f"  [ERROR] Failed to combine HTML files for {base_name}.html: {html_err}")
+                        print(color_red(f"  [ERROR] Failed to combine HTML files for {base_name}.html: {html_err}"))
 
         else:
             missing_flags = []
@@ -1593,7 +1624,7 @@ def main():
         if not ok:
             all_ok = False
             mismatches_found = True
-            print(f"  [MISMATCH] {name}")
+            print(color_red(f"  [MISMATCH] {name}"))
         elif not args.mismatches_only:
             print(f"  [OK]       {name}")
 
@@ -1622,7 +1653,7 @@ def main():
         if failed_generations:
             print("\n=== FAILED Timetable Generations ===")
             for spec, code in failed_generations:
-                print(f"  [FAILED]    {spec} (Exit Status: {code})")
+                print(color_red(f"  [FAILED]    {spec} (Exit Status: {code})"))
 
         print("\n=== Skipped Timetables ===")
         if skipped_specs:
@@ -1634,7 +1665,7 @@ def main():
         print("\n=== HTML Validation Problems (check 'days' frequency [Daily, Mo-Fr, etc]. ===")
         if html_warnings_collection:
             for spec, warning_msg in html_warnings_collection:
-                print(f"  [{spec}.html] {warning_msg}")
+                print(color_red(f"  [{spec}.html] {warning_msg}"))
         else:
             print("  No HTML validation issues found.")
 
