@@ -2,6 +2,7 @@
 column-options,,,,,ardp,,,,,,,,,,ardp,
 route-name,,,,,,Chartered<br>Vehicle,,,,Chartered<br>Vehicle,,,Chartered<br>Vehicle,,,Chartered<br>Vehicle
 days,,,,,SEA,Daily,SEA,SEA,SEA,Daily,SEA,SEA,Daily,SEA,SEA,Daily
+updown,,,,,,,,,,,,,,,,
 origin,,,,,,,,,,,,,,,,
 EUG,,0,,,blank,,,"bus:<div style=""text-align: center;""><br><b>5:10A</b></div> ",,,"bus:<div style=""text-align: center;""><br><b>10:50A</b></div> ",14 first two_row,"bus:<div style=""text-align: center;""><br><b>1:00P</b></div> ","bus:<div style=""text-align: center;""><br><b>2:30P</b></div> ",508 first two_row,"bus:<div style=""text-align: center;""><br><b>6:10P</b></div> "
 ALY,,43,,,blank,,,"bus:<div style=""text-align: center;"">Bus to</div> ",,,"bus:<div style=""text-align: center;"">Bus to</div> ",,"bus:<div style=""text-align: center;"">Bus to</div> ","bus:<div style=""text-align: center;"">Bus to</div> ",,"bus:<div style=""text-align: center;"">Bus to</div> "
