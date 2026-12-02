@@ -105,7 +105,11 @@ san_joaquins_trains = train_number_range(700, 720)
 # Lowest numbered Cascades is #500.  Highest is #519.
 # And #520 is a Sacramento Capitol Corridor train.
 # And #499 is a Springfield - New Haven train.
-cascades_trains = train_number_range(500, 520)
+#cascades_trains = train_number_range(500, 520)
+# As of 18 Nov 2026, train Cascades train 500 does not have checked baggage
+# according to a search on Amtrak.com
+cascades_trains = train_number_range(501, 520)
+
 
 # Similar issue with Hiawatha.
 # Lowest numbered Hiawatha is 329; highest numbered is 343.
