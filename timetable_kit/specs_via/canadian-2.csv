@@ -1,39 +1,39 @@
-,1,access,stations,timezone,2
-column-options,ardp days,,,,ardp days reverse
-updown,,,,,
-,from Toronto,,continuing to Toronto,,to Toronto
-,see previous page,,see previous page,,see previous page
-WNPG,,,,,
-PLPX,,,,,
-RVRS,,,,,
-MELV,,,,,
-WATR,,,,,
-SASK,,,,,
-BIGG,,,,,
-UNIT,,,,,
-WAIN,,,,,
-VKNG,,,,,
-EDMO,,,,,
-EVAN,,,,,
-EDSN,,,,,
-HINT,,,,,
-JASP,,,,,
-VLMT,,,,,
-BLUE,,,,,
-CLWT,,,,,
-KAMN,,,,,
-ASHN,,,,,
-omit,BBAR on 1 (left bank),,These are 1 km apart,,NBND on 2 (right bank)
-BBAR,,,,,
-NBND,,,,,
-omit,HOPE on 1 (left bank),,These are 6 km apart,,KATZ on 2 (right bank)
-HOPE,,,,,
-KATZ,,,,,
-omit,CHIL on 1 (left bank),,These are 22 km apart,,AGAS on 2 (right bank)
-CHIL,,,,,
-AGAS,,,,,
-omit,ABBO on 1 (left bank),,These are 3 km apart,,MSNH on 2 (right bank)
-omit,"Also note WCE Mission City station is 1 km away from MSNH, and ABBO is 8 km away from Abbotsford",,,,
-ABBO,,,,,
-MSNH,,,,,
-VCVR,1 last,,,,2 first
+,1,mile,access,stations,timezone,mile,2
+column-options,ardp days,,,,,,ardp days reverse
+updown,,,,,,,
+,from Toronto,,,continuing to Toronto,,,to Toronto
+,see previous page,,,see previous page,,,see previous page
+WNPG,,1149,,,,1552,
+PLPX,,1204,,,,1497,
+RVRS,,1292,,,,1409,
+MELV,,1429,,,,1272,
+WATR,,1558,,,,1143,
+SASK,,1620,,,,1081,
+BIGG,,1676,,,,1025,
+UNIT,,1734,,,,967,
+WAIN,,1816,,,,885,
+VKNG,,1860,,,,841,
+EDMO,,1943,,,,758,
+EVAN,,2007,,,,694,
+EDSN,,2069,,,,632,
+HINT,,2124,,,,577,
+JASP,,2175,,,,526,
+VLMT,,2249,,,,452,
+BLUE,,2307,,,,394,
+CLWT,,2374,,,,327,
+KAMN,,2446,,,,255,
+ASHN,,2495,,,,206,
+omit,BBAR on 1 (left bank),,,These are 1 km apart,,,NBND on 2 (right bank)
+BBAR,,2572,,,,,
+NBND,,,,,,131,
+omit,HOPE on 1 (left bank),,,These are 6 km apart,,,KATZ on 2 (right bank)
+HOPE,,2612,,,,,
+KATZ,,,,,,87,
+omit,CHIL on 1 (left bank),,,These are 22 km apart,,,AGAS on 2 (right bank)
+CHIL,,2644,,,,,
+AGAS,,,,,,73,
+omit,ABBO on 1 (left bank),,,These are 3 km apart,,,MSNH on 2 (right bank)
+omit,"Also note WCE Mission City station is 1 km away from MSNH, and ABBO is 8 km away from Abbotsford",,,,,,
+ABBO,,2659,,,,,
+MSNH,,,,,,44,
+VCVR,1 last,2703,,,,0,2 first
